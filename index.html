@@ -3,10 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Test Page</title>
+    <title>My Quizzes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f4;
+            color: #333;
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 20px 40px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #444;
+        }
+        #quiz-list {
+            list-style-type: none;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+        .quiz-link {
+            display: block;
+            padding: 15px;
+            background-color: #007BFF;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 1.2em;
+        }
+        .quiz-link:hover {
+            background-color: #0056b3;
+        }
+    </style>
 </head>
 <body>
-    <h1>Hello, GitHub Pages!</h1>
-    <p>This is live from GitHub Pages.</p>
+
+<div class="container">
+    <h1>Welcome to My Quizzes</h1>
+    <p>Select a quiz from the list below:</p>
+    <ul id="quiz-list"></ul>
+</div>
+
+<script>
+    // **IMPORTANT:** Replace this URL with your actual GitHub Pages URL and file name prefix.
+    const baseURL = 'https://<your-username>.github.io/<your-repository-name>/quiz';
+    const totalQuizzes = 100;
+    
+    const quizList = document.getElementById('quiz-list');
+
+    for (let i = 1; i <= totalQuizzes; i++) {
+        const listItem = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'quiz-link';
+        link.href = `${baseURL}${i}.html`;
+        link.textContent = `Quiz ${i}`;
+        
+        listItem.appendChild(link);
+        quizList.appendChild(listItem);
+    }
+</script>
+
 </body>
 </html>

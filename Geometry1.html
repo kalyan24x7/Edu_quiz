@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive 6th Grade Geometry Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 20px 40px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            color: #444;
+            text-align: center;
+        }
+        .timer-container {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background-color: #eee;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .timer-box {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .timer-label {
+            font-size: 0.8em;
+            font-weight: normal;
+            display: block;
+        }
+        .question-box {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .options-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .options-list li {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .options-list input[type="radio"] {
+            margin-right: 10px;
+        }
+        .submit-btn, .hint-btn {
+            display: inline-block;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.9em;
+            cursor: pointer;
+            margin-top: 5px;
+            color: #fff;
+        }
+        .submit-btn {
+            background-color: #007BFF;
+            width: 100%;
+            margin-top: 20px;
+            font-size: 1.2em;
+        }
+        .hint-btn {
+            background-color: #28a745;
+        }
+        .submit-btn:hover {
+            background-color: #0056b3;
+        }
+        .hint-btn:hover {
+            background-color: #218838;
+        }
+        #results {
+            text-align: center;
+            font-size: 1.5em;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .correct-answer {
+            color: green;
+            font-weight: bold;
+        }
+        .wrong-answer {
+            color: red;
+            font-weight: bold;
+        }
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e9e9e9;
+            border-left: 3px solid #007BFF;
+            display: none;
+        }
+        .feedback p {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Advanced 6th Grade Geometry Quiz</h1>
+    
+    <div class="timer-container">
+        <div class="timer-box">
+            <span id="total-time">20:00</span>
+            <span class="timer-label">Total Time</span>
+        </div>
+        <div class="timer-box">
+            <span id="elapsed-time">00:00</span>
+            <span class="timer-label">Time Elapsed</span>
+        </div>
+    </div>
+
+    <form id="quiz-form"></form>
+    <div id="results"></div>
+
+</div>
+
+<script>
+    const quizData = [
+        {
+            questionText: "A rectangular garden has a length of 12 feet and a width of 8 feet. What is the perimeter of the garden?",
+            options: ["40 feet", "20 feet", "96 square feet", "48 feet"],
+            correctAnswer: "40 feet",
+            hint: "The formula for the perimeter of a rectangle is $P = 2l + 2w$.",
+            rationale: "The perimeter is the sum of all sides: $12 + 8 + 12 + 8 = 40$ feet. You can also use the formula: $2(12) + 2(8) = 24 + 16 = 40$ feet."
+        },
+        {
+            questionText: "A triangle has angles measuring 50°, 60°, and 70°. What type of triangle is it?",
+            options: ["Right triangle", "Acute triangle", "Obtuse triangle", "Isosceles triangle"],
+            correctAnswer: "Acute triangle",
+            hint: "Consider the measures of each angle. What does 'acute' mean?",
+            rationale: "An acute triangle is a triangle where all three angles are less than 90°. Since 50°, 60°, and 70° are all less than 90°, it is an acute triangle."
+        },
+        {
+            questionText: "What is the area of a circle with a radius of 5 cm?",
+            options: ["$10π \text{ cm}^2$", "$25π \text{ cm}^2$", "$50π \text{ cm}^2$", "$100π \text{ cm}^2$"],
+            correctAnswer: "$25π \text{ cm}^2$",
+            hint: "The formula for the area of a circle is $A = πr^2$.",
+            rationale: "Using the formula $A = πr^2$ and a radius ($r$) of 5 cm, the area is $A = π(5)^2 = 25π \text{ cm}^2$."
+        },
+        {
+            questionText: "A rectangular prism has a length of 5 cm, a width of 4 cm, and a height of 3 cm. What is its volume?",
+            options: ["12 $cm^3$", "20 $cm^3$", "60 $cm^3$", "120 $cm^3$"],
+            correctAnswer: "60 $cm^3$",
+            hint: "The formula for the volume of a rectangular prism is $V = l \times w \times h$.",
+            rationale: "The volume is calculated by multiplying the length, width, and height: $5 \times 4 \times 3 = 60 \text{ cm}^3$."
+        },
+        {
+            questionText: "Two angles are supplementary. If one angle measures 110°, what is the measure of the other angle?",
+            options: ["20°", "70°", "90°", "180°"],
+            correctAnswer: "70°",
+            hint: "Supplementary angles add up to 180°.",
+            rationale: "Supplementary angles are two angles that have a sum of 180°. If one angle is 110°, the other is $180° - 110° = 70°$."
+        },
+        {
+            questionText: "A pizza has a diameter of 16 inches. What is the radius?",
+            options: ["8 inches", "16 inches", "32 inches", "4 inches"],
+            correctAnswer: "8 inches",
+            hint: "The radius of a circle is half of its diameter.",
+            rationale: "The radius is half the diameter. Therefore, the radius is $16 \text{ inches} / 2 = 8 \text{ inches}$."
+        },
+        {
+            questionText: "What is the perimeter of a square with a side length of 7 meters?",
+            options: ["14 meters", "28 meters", "49 square meters", "21 meters"],
+            correctAnswer: "28 meters",
+            hint: "A square has four equal sides.",
+            rationale: "The perimeter of a square is the sum of its four equal sides. So, the perimeter is $7 \times 4 = 28$ meters."
+        },
+        {
+            questionText: "A triangle has side lengths of 3 cm, 4 cm, and 5 cm. What is the area of the triangle?",
+            options: ["6 $cm^2$", "7.5 $cm^2$", "12 $cm^2$", "10 $cm^2$"],
+            correctAnswer: "6 $cm^2$",
+            hint: "The formula for the area of a triangle is $A = \frac{1}{2}bh$. The side lengths 3, 4, and 5 form a right triangle.",
+            rationale: "Since a 3-4-5 triangle is a right triangle, we can use the legs (3 cm and 4 cm) as the base and height. The area is $\frac{1}{2} \times 3 \times 4 = 6 \text{ cm}^2$."
+        },
+        {
+            questionText: "What is the measure of a straight angle?",
+            options: ["90°", "180°", "360°", "0°"],
+            correctAnswer: "180°",
+            hint: "A straight angle forms a straight line.",
+            rationale: "By definition, a straight angle is an angle that measures exactly 180°. It forms a straight line."
+        },
+        {
+            questionText: "The circumference of a circle is 30π inches. What is the diameter?",
+            options: ["15 inches", "30 inches", "60 inches", "10 inches"],
+            correctAnswer: "30 inches",
+            hint: "The formula for circumference is $C = πd$.",
+            rationale: "Using the formula $C = πd$, and a circumference ($C$) of $30π$, we have $30π = πd$. Dividing both sides by $π$ gives $d = 30$ inches."
+        }
+    ];
+
+    const quizForm = document.getElementById('quiz-form');
+    const resultsDiv = document.getElementById('results');
+    const elapsedTimer = document.getElementById('elapsed-time');
+    let startTime;
+    let timerInterval;
+
+    function renderQuiz() {
+        quizForm.innerHTML = '';
+        quizData.forEach((q, index) => {
+            const questionBox = document.createElement('div');
+            questionBox.className = 'question-box';
+            
+            const questionText = document.createElement('p');
+            questionText.className = 'question-text';
+            questionText.innerHTML = `${index + 1}. ${q.questionText}`;
+            questionBox.appendChild(questionText);
+
+            const optionsList = document.createElement('ul');
+            optionsList.className = 'options-list';
+            q.options.forEach((optionText, optionIndex) => {
+                const optionItem = document.createElement('li');
+                const radioInput = document.createElement('input');
+                radioInput.type = 'radio';
+                radioInput.name = `q${index}`;
+                radioInput.value = optionText;
+                
+                const label = document.createElement('label');
+                label.innerHTML = optionText;
+                
+                optionItem.appendChild(radioInput);
+                optionItem.appendChild(label);
+                optionsList.appendChild(optionItem);
+            });
+            questionBox.appendChild(optionsList);
+
+            const hintBtn = document.createElement('button');
+            hintBtn.type = 'button';
+            hintBtn.className = 'hint-btn';
+            hintBtn.textContent = 'Show Hint';
+            hintBtn.addEventListener('click', () => showHint(index));
+            questionBox.appendChild(hintBtn);
+
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'feedback';
+            feedbackDiv.id = `feedback${index}`;
+            questionBox.appendChild(feedbackDiv);
+
+            quizForm.appendChild(questionBox);
+        });
+
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'button';
+        submitBtn.className = 'submit-btn';
+        submitBtn.textContent = 'Submit Quiz';
+        submitBtn.addEventListener('click', checkAnswers);
+        quizForm.appendChild(submitBtn);
+    }
+
+    function startTimer() {
+        startTime = Date.now();
+        timerInterval = setInterval(() => {
+            const elapsedTime = Date.now() - startTime;
+            const minutes = Math.floor(elapsedTime / 60000);
+            const seconds = Math.floor((elapsedTime % 60000) / 1000);
+            
+            const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+            const formattedSeconds = seconds < 10 ? '0' + seconds : seconds;
+
+            elapsedTimer.textContent = `${formattedMinutes}:${formattedSeconds}`;
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    function showHint(index) {
+        const feedbackDiv = document.getElementById(`feedback${index}`);
+        feedbackDiv.style.display = 'block';
+        feedbackDiv.innerHTML = `<p><strong>Hint:</strong> ${quizData[index].hint}</p>`;
+    }
+
+    function checkAnswers() {
+        stopTimer();
+        let score = 0;
+        
+        quizData.forEach((q, index) => {
+            const selectedOption = quizForm.querySelector(`input[name="q${index}"]:checked`);
+            const feedbackDiv = document.getElementById(`feedback${index}`);
+            
+            feedbackDiv.style.display = 'block';
+            let feedbackText = "";
+
+            if (selectedOption) {
+                if (selectedOption.value === q.correctAnswer) {
+                    score++;
+                    feedbackText = `<p class="correct-answer">Correct! 🎉</p>`;
+                } else {
+                    feedbackText = `<p class="wrong-answer">Incorrect. The correct answer is <strong>${q.correctAnswer}</strong>.</p>`;
+                }
+            } else {
+                feedbackText = `<p class="wrong-answer">You didn't answer this question. The correct answer is <strong>${q.correctAnswer}</strong>.</p>`;
+            }
+            
+            feedbackText += `<p><strong>Rationale:</strong> ${q.rationale}</p>`;
+            feedbackDiv.innerHTML = feedbackText;
+
+            quizForm.querySelectorAll(`input[name="q${index}"]`).forEach(input => input.disabled = true);
+        });
+        
+        resultsDiv.textContent = `You scored ${score} out of ${quizData.length}!`;
+        const submitBtn = quizForm.querySelector('.submit-btn');
+        submitBtn.textContent = 'Retake Quiz';
+        submitBtn.removeEventListener('click', checkAnswers);
+        submitBtn.addEventListener('click', resetQuiz);
+    }
+
+    function resetQuiz() {
+        quizForm.reset();
+        resultsDiv.textContent = '';
+        document.querySelectorAll('.feedback').forEach(div => div.style.display = 'none');
+        
+        quizForm.querySelectorAll('input').forEach(input => input.disabled = false);
+
+        const submitBtn = quizForm.querySelector('.submit-btn');
+        submitBtn.textContent = 'Submit Quiz';
+        submitBtn.removeEventListener('click', resetQuiz);
+        submitBtn.addEventListener('click', checkAnswers);
+
+        startTimer();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderQuiz();
+        startTimer();
+    });
+</script>
+
+</body>
+</html>
